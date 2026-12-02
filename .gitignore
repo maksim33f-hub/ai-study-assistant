@@ -1,0 +1,46 @@
+# Виртуальные окружения
+.venv/
+venv/
+env/
+ENV/
+
+# Секреты и переменные окружения (закроет и src/app/.env)
+.env
+.env.*
+!.env.example
+
+# Локальные данные, книги, Chroma и базы данных
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.faiss
+*.pkl
+
+# Кэш Python и скомпилированные файлы
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Кэш тестов и линтеров
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Настройки IDE и ОС
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Логи и временные файлы
+*.log
+logs/
+tmp/
+temp/
+test_embeddings.py
