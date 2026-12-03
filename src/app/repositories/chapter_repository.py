@@ -21,16 +21,14 @@ class ChapterRepository:
             Chapter.level
         ).all()
 
-
     @staticmethod
     def get_tree(db: Session, book_id: str) -> list[dict]:
-        """Возвращает структуру книги как вложенное дерево словарей."""
-
+        """Возвращает дерево частей, глав и подразделов книги."""
         chapters = ChapterRepository.get_by_book(db, book_id)
+
         nodes = {
             chapter.id: {
                 "id": chapter.id,
-                "book_id": chapter.book_id,
                 "parent_id": chapter.parent_id,
                 "title": chapter.title,
                 "level": chapter.level,
@@ -46,10 +44,12 @@ class ChapterRepository:
         roots = []
         for chapter in chapters:
             node = nodes[chapter.id]
-            if chapter.parent_id and chapter.parent_id in nodes:
-                nodes[chapter.parent_id]["children"].append(node)
-            else:
+            parent_node = nodes.get(chapter.parent_id)
+
+            if parent_node is None:
                 roots.append(node)
+            else:
+                parent_node["children"].append(node)
 
         return roots
 
@@ -60,7 +60,6 @@ class ChapterRepository:
         chapter_ids: list[str]
     ) -> list[str]:
         """Возвращает выбранные узлы и все их дочерние узлы без повторов."""
-
         selected = list(dict.fromkeys(
             str(item).strip()
             for item in chapter_ids
@@ -75,7 +74,6 @@ class ChapterRepository:
 
         children_by_parent: dict[str, list[str]] = {}
         existing_ids = set()
-
         for chapter_id, parent_id in rows:
             existing_ids.add(chapter_id)
             if parent_id is not None:
@@ -83,9 +81,7 @@ class ChapterRepository:
 
         unknown = [chapter_id for chapter_id in selected if chapter_id not in existing_ids]
         if unknown:
-            raise ValueError(
-                "Не найдены главы книги: " + ", ".join(unknown)
-            )
+            raise ValueError("Не найдены главы книги: " + ", ".join(unknown))
 
         result = []
         seen = set()
@@ -95,6 +91,7 @@ class ChapterRepository:
             current_id = stack.pop()
             if current_id in seen:
                 continue
+
             seen.add(current_id)
             result.append(current_id)
             stack.extend(reversed(children_by_parent.get(current_id, [])))

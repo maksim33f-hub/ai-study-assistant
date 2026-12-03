@@ -31,6 +31,42 @@ from app.vector_store.collections import (
 logger = logging.getLogger(__name__)
 
 
+def recover_interrupted_books() -> int:
+    """Помечает незавершённые фоновые задачи как прерванные при перезапуске.
+
+    FastAPI BackgroundTasks не сохраняет очередь между перезапусками процесса,
+    поэтому книги со статусами pending/processing не могут продолжить
+    обработку автоматически после старта приложения.
+    """
+    db = SessionLocal()
+    try:
+        interrupted_books = db.query(Book).filter(
+            Book.processing_status.in_(("pending", "processing"))
+        ).all()
+
+        if not interrupted_books:
+            return 0
+
+        for book in interrupted_books:
+            book.processing_status = "failed"
+
+        db.commit()
+        recovered_count = len(interrupted_books)
+        logger.warning(
+            "При запуске помечено как failed незавершённых книг: %s",
+            recovered_count,
+        )
+        return recovered_count
+    except Exception:
+        db.rollback()
+        logger.exception(
+            "Не удалось восстановить статусы прерванных загрузок книг"
+        )
+        raise
+    finally:
+        db.close()
+
+
 async def _save_upload(upload: UploadFile, path: Path):
     max_size = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
 
@@ -231,9 +267,9 @@ def process_book(book_id: str):
             flush=True
         )
 
-        # Получаем настоящее название документа.
-        if pdf_document.title != "Untitled":
-            book.title = pdf_document.title
+        # Сохраняем название по исходному имени загруженного PDF.
+        # Встроенные метаданные PDF могут содержать технические имена
+        # (например, '# matprob.dvi'), поэтому не используем их как title.
 
         book.page_count = pdf_document.page_count
 
@@ -431,3 +467,4 @@ def process_book(book_id: str):
 
     finally:
         db.close()
+#sk-crZRFYImJzHIbFPilinUkdEZGQjV4aB7

@@ -223,3 +223,17 @@ def delete_chunks_from_chroma(chunk_ids: list[str]) -> None:
 
     collection = get_chunks_collection()
     collection.delete(ids=chunk_ids)
+
+
+def delete_book_from_chroma(book_id: str) -> None:
+    """Удаляет все embeddings книги по metadata book_id.
+
+    Фильтр по book_id дополнительно удаляет векторы, для которых уже нет
+    соответствующих строк в SQLite.
+    """
+    normalized_book_id = str(book_id).strip()
+    if not normalized_book_id:
+        raise ValueError("Необходимо указать book_id")
+
+    collection = get_chunks_collection()
+    collection.delete(where={"book_id": normalized_book_id})

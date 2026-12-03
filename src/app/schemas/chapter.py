@@ -1,4 +1,3 @@
-
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
@@ -13,6 +12,18 @@ class ChapterResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class ChapterTreeResponse(BaseModel):
+    id: str
+    parent_id: str | None = None
+    title: str
+    level: int
+    start_page: int
+    end_page: int
+    source: str
+    sort_order: int
+    children: list["ChapterTreeResponse"] = Field(default_factory=list)
+
+
 class ManualChapterInput(BaseModel):
     title: str = Field(min_length=1, max_length=500)
     level: int = Field(default=1, ge=1, le=6)
@@ -25,5 +36,4 @@ class ManualChapterInput(BaseModel):
             raise ValueError(
                 "end_page не может быть меньше start_page"
             )
-
         return self

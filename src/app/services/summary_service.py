@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 
 from app.models.summary import Summary
+from app.models.chunk import DocumentChunk
 
 from app.repositories.book_repository import BookRepository
 from app.repositories.chapter_repository import ChapterRepository
@@ -417,7 +418,48 @@ def _generate_chapter_summaries(
 
 
 # --------------------------------------------------
-# 5. Генерация саммари по текстовому запросу
+# 5. Генерация саммари всей книги
+# --------------------------------------------------
+
+def _generate_book_summary(db: Session, book) -> Summary:
+    """Формирует саммари по всем сохранённым чанкам книги в порядке документа."""
+    rows = db.query(DocumentChunk).filter(
+        DocumentChunk.book_id == book.id
+    ).order_by(
+        DocumentChunk.position.asc()
+    ).all()
+
+    chunks = [
+        {
+            "text": row.text,
+            "page_number": row.page_start,
+        }
+        for row in rows
+        if row.text and row.text.strip()
+    ]
+
+    if not chunks:
+        raise ValueError("В книге не найдены текстовые фрагменты для саммари")
+
+    title = book.title or "Саммари книги"
+    content = _summarize_chunks(title=title, chunks=chunks)
+    provider = get_llm_provider()
+
+    return Summary(
+        id=str(uuid.uuid4()),
+        book_id=book.id,
+        chapter_id=None,
+        title=f"Саммари: {title}",
+        content=content,
+        source_type="book",
+        query=None,
+        model_name=provider.model_name,
+        chunk_count=len(chunks),
+    )
+
+
+# --------------------------------------------------
+# 6. Генерация саммари по текстовому запросу
 # --------------------------------------------------
 
 def _generate_query_summary(
@@ -505,17 +547,23 @@ def generate_summaries(
                 chapter_ids=request.chapter_ids
             )
 
-        else:
+        elif request.query and request.query.strip():
 
             mode = "query"
 
             summaries = [
                 _generate_query_summary(
                     book_id=request.book_id,
-                    query=request.query,
+                    query=request.query.strip(),
                     top_k=request.top_k
                 )
             ]
+
+        else:
+
+            # Пустой выбор глав означает всю книгу, а не пустой семантический запрос.
+            mode = "book"
+            summaries = [_generate_book_summary(db=db, book=book)]
 
         # Сохраняем результаты только после успешной генерации.
         for summary in summaries:

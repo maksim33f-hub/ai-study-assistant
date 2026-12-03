@@ -44,3 +44,8 @@ logs/
 tmp/
 temp/
 test_embeddings.py
+# Frontend (Node / Vite / TypeScript)
+node_modules/
+dist/
+dist-ssr/
+*.local

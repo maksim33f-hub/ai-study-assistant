@@ -20,3 +20,10 @@ class BookUploadResponse(BaseModel):
     title: str
     original_filename: str
     processing_status: str
+
+
+class BookDeleteResponse(BaseModel):
+    id: str
+    deleted: bool
+    file_deleted: bool
+    warning: str | None = None

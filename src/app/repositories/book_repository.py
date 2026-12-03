@@ -22,3 +22,9 @@ class BookRepository:
         return db.query(Book).order_by(
             Book.created_at.desc()
         ).all()
+
+    @staticmethod
+    def delete(db: Session, book: Book) -> None:
+        """Помечает книгу и связанные ORM-объекты на удаление."""
+        db.delete(book)
+        db.flush()

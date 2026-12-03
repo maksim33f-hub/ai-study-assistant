@@ -16,9 +16,9 @@ class Settings(BaseSettings):
 
     LLM_PROVIDER: str = "deepseek"
 
-    LLM_API_KEY: str = ""
-    LLM_MODEL: str = "deepseek-flash"
-    LLM_BASE_URL: str = "https://api.deepseek.com"
+    LLM_API_KEY: str = "sk-crZRFYImJzHIbFPilinUkdEZGQjV4aB7"
+    LLM_MODEL: str = "deepseek/deepseek-v4.1-flash"
+    LLM_BASE_URL: str = "https://api.proxyapi.ru/v1"
 
     LLM_TIMEOUT_SECONDS: int = 120
     LLM_MAX_OUTPUT_TOKENS: int = 2000
@@ -66,3 +66,4 @@ def get_settings():
 
 
 settings = get_settings()
+#sk-crZRFYImJzHIbFPilinUkdEZGQjV4aB7

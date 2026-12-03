@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from app.core.config import settings
 from app.api.router import api_router
 from app.database.connection import init_db
+from app.services.ingestion_service import recover_interrupted_books
 
 
 @asynccontextmanager
@@ -14,6 +15,10 @@ async def lifespan(app: FastAPI):
     settings.CHROMA_DIR.mkdir(parents=True, exist_ok=True)
 
     init_db()
+
+    # BackgroundTasks не переживают перезапуск процесса FastAPI.
+    # Не оставляем старые задания навсегда в pending/processing.
+    recover_interrupted_books()
 
     yield
 
