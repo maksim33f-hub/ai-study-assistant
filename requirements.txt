@@ -1,0 +1,20 @@
+# API и сервер
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.34,<1.0
+python-multipart>=0.0.20,<1.0
+
+# Конфигурация и модели данных
+SQLAlchemy>=2.0,<3.0
+pydantic>=2.10,<3.0
+pydantic-settings>=2.7,<3.0
+python-dotenv>=1.0,<2.0
+
+# Обработка PDF
+PyMuPDF>=1.25,<2.0
+
+# Векторное хранилище и семантический поиск
+chromadb>=1.0,<2.0
+sentence-transformers>=5.0,<7.0
+
+# Клиент OpenAI-compatible LLM API
+openai>=1.68,<3.0
