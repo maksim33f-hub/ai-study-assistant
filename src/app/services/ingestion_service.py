@@ -467,4 +467,3 @@ def process_book(book_id: str):
 
     finally:
         db.close()
-#sk-crZRFYImJzHIbFPilinUkdEZGQjV4aB7
