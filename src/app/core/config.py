@@ -66,4 +66,3 @@ def get_settings():
 
 
 settings = get_settings()
-#sk-crZRFYImJzHIbFPilinUkdEZGQjV4aB7
